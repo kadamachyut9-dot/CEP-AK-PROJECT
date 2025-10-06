@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Portal</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<style>
+body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+.hidden { display: none; }
+.dashboard-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.5rem; }
+.card { background-color: white; border-radius: 0.75rem; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out; }
+.card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); }
+.attendance-circle { width: 120px; height: 120px; position: relative; }
+.attendance-circle .circle-bg { fill: none; stroke: #e5e7eb; stroke-width: 10; }
+.attendance-circle .circle-progress { fill: none; stroke: #3b82f6; stroke-width: 10; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 0.5s ease-in-out; }
+.attendance-circle .percentage-text { font-size: 1.5rem; font-weight: 600; fill: #1f2937; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="flex items-center justify-center h-screen font-sans">
+  <div class="bg-white shadow-lg rounded-lg p-8 w-96">
+    <h1 class="text-2xl font-bold text-center text-blue-700 mb-6">Student Portal Login</h1>
+    <form id="loginForm" class="space-y-4">
+      <div>
+        <label class="block text-gray-600 mb-1">Username</label>
+        <input type="text" id="username" placeholder="Enter your username"
+               class="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+      </div>
+      <div>
+        <label class="block text-gray-600 mb-1">Password</label>
+        <input type="password" id="password" placeholder="Enter your password"
+               class="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+      </div>
+      <button type="submit"
+              class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition">
+        Sign In
+      </button>
+    </form>
+    <p id="loginMessage" class="text-center mt-4 text-sm text-red-600"></p>
+  </div>
+</div>
+
+<!-- DASHBOARD PAGE -->
+<div id="dashboardPage" class="hidden min-h-screen p-4 sm:p-6 lg:p-8">
+  <div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <header class="mb-8">
+      <div class="flex items-center justify-between flex-wrap gap-4">
+        <div>
+          <h1 id="welcomeName" class="text-3xl font-bold text-gray-800">Welcome, Student!</h1>
+          <p class="text-gray-500 mt-1">Here’s your academic dashboard.</p>
+        </div>
+        <div class="flex items-center space-x-6">
+          <button class="text-gray-500 hover:text-gray-700" title="Notifications">
+            <i class="fas fa-bell fa-lg"></i>
+          </button>
+          <button id="logoutBtn" class="text-gray-500 hover:text-red-500 transition" title="Logout">
+            <i class="fas fa-sign-out-alt fa-lg"></i>
+          </button>
+          <img src="https://placehold.co/40x40/6366f1/ffffff?text=ST" alt="Student" class="w-10 h-10 rounded-full">
+        </div>
+      </div>
+    </header>
+
+    <!-- Dashboard Grid -->
+    <div class="dashboard-grid">
+
+      <!-- Student Info -->
+      <div class="col-span-12 md:col-span-4 card p-6">
+        <h2 class="text-xl font-semibold text-gray-700 mb-4 border-b pb-2">Student Information</h2>
+        <div class="space-y-3 text-gray-600">
+          <div class="flex justify-between"><span class="font-medium">Name:</span><span id="infoName">Sarthak Phatangre</span></div>
+          <div class="flex justify-between"><span class="font-medium">Admission Date:</span><span>15 Aug, 2023</span></div>
+          <div class="flex justify-between"><span class="font-medium">Class:</span><span>SE-Mechanical</span></div>
+          <div class="flex justify-between"><span class="font-medium">Roll Number:</span><span>202D053</span></div>
+          <div class="flex justify-between"><span class="font-medium">Email:</span><span>student@email.com</span></div>
+          <div class="flex justify-between"><span class="font-medium">Contact:</span><span>99XXXXXXX</span></div>
+        </div>
+      </div>
+
+      <!-- Attendance + Fees -->
+      <div class="col-span-12 md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div class="card p-6 flex flex-col items-center text-center">
+          <h3 class="text-lg font-semibold text-gray-700 mb-3">Overall Attendance</h3>
+          <div class="attendance-circle">
+            <svg class="w-full h-full" viewBox="0 0 100 100">
+              <circle class="circle-bg" cx="50" cy="50" r="45"></circle>
+              <circle id="progress-circle" class="circle-progress" cx="50" cy="50" r="45" stroke-dasharray="283" stroke-dashoffset="42.45"></circle>
+              <text id="attendanceText" x="50" y="52" text-anchor="middle" class="percentage-text">85%</text>
+            </svg>
+          </div>
+        </div>
+        <div class="card p-6 flex flex-col items-center text-center">
+          <h3 class="text-lg font-semibold text-gray-700 mb-3">Fees Status</h3>
+          <div class="bg-green-100 text-green-700 px-4 py-2 rounded-full text-sm font-medium flex items-center space-x-2">
+            <i class="fas fa-check-circle"></i><span>Paid - Next due: Oct 1, 2025</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subject-wise Attendance -->
+      <div class="col-span-12 card p-6">
+        <h2 class="text-xl font-semibold text-gray-700 mb-4">Subject-wise Attendance</h2>
+        <table class="w-full text-center text-sm">
+          <thead class="bg-gray-100 text-gray-600">
+            <tr>
+              <th class="p-3">Subject</th>
+              <th class="p-3">Attendance (%)</th>
+            </tr>
+          </thead>
+          <tbody id="subjectAttendanceBody" class="divide-y">
+            <!-- JS populates -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Results -->
+      <div class="col-span-12 lg:col-span-7 card p-6">
+        <h2 class="text-xl font-semibold text-gray-700 mb-4">Recent Results</h2>
+        <table class="w-full text-left text-sm">
+          <thead class="bg-gray-50 text-gray-600 uppercase">
+            <tr><th class="p-3">Subject</th><th class="p-3">Marks</th><th class="p-3">Total</th><th class="p-3">Grade</th></tr>
+          </thead>
+          <tbody class="divide-y">
+            <tr><td class="p-3">Engineering Thermodynamics</td><td class="p-3">85</td><td class="p-3">100</td><td class="p-3">A</td></tr>
+            <tr><td class="p-3">Solid Mechanics</td><td class="p-3">78</td><td class="p-3">100</td><td class="p-3">B+</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Study Material -->
+      <div class="col-span-12 lg:col-span-5 card p-6">
+        <h2 class="text-xl font-semibold text-gray-700 mb-4">Study Material</h2>
+        <div class="relative">
+          <select id="subject-select" class="w-full p-3 border rounded-lg bg-gray-50 appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">-- Select a Subject --</option>
+            <option value="thermodynamics">Engineering Thermodynamics</option>
+            <option value="solid_mechanics">Solid Mechanics</option>
+            <option value="metallurgy">Metallurgy</option>
+            <option value="m3">M3 (Mathematics III)</option>
+            <option value="uhv">Universal Human Values</option>
+            <option value="entrepreneurship">Entrepreneurship</option>
+            <option value="digital_business">Digital Business</option>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+            <i class="fas fa-chevron-down"></i>
+          </div>
+        </div>
+        <div id="material-links" class="mt-4 space-y-2">
+          <p class="text-gray-500 text-center p-4">Please select a subject to see the material.</p>
+        </div>
+      </div>
+
+      <!-- Timetable -->
+      <div class="col-span-12 card p-6">
+        <h2 class="text-xl font-semibold text-gray-700 mb-4">Weekly Timetable</h2>
+        <table class="w-full text-center text-sm">
+          <thead class="bg-gray-100 text-gray-600">
+            <tr><th class="p-3">Time</th><th class="p-3">Monday</th><th class="p-3">Tuesday</th></tr>
+          </thead>
+          <tbody class="divide-y">
+            <tr><td class="p-3">09:00</td><td class="p-3">Engineering Thermodynamics</td><td class="p-3">Solid Mechanics</td></tr>
+            <tr><td class="p-3">10:00</td><td class="p-3">M3</td><td class="p-3">Metallurgy</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Notice Board -->
+      <div class="col-span-12 card p-6">
+        <h2 class="text-xl font-semibold text-gray-700 mb-4">Notice Board</h2>
+        <div class="flex items-center gap-2 mb-4">
+          <input type="file" id="noticeUpload" class="block w-full text-sm text-gray-500 
+                 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 
+                 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 
+                 hover:file:bg-blue-100">
+          <button id="addNoticeBtn" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+            Upload
+          </button>
+        </div>
+        <div id="notice-list" class="space-y-3">
+          <p class="text-gray-500">No notices uploaded yet.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const demoUsers = [
+  { username: "Sarthak123", password: "student@123", name: "Sarthak Phatangre", attendance: 85,
+    subjectAttendance: { "Engineering Thermodynamics":90,"Solid Mechanics":80,"Metallurgy":85,"M3":88} },
+  { username: "Abhay123", password: "student@456", name: "Abhay Kumar", attendance: 90,
+    subjectAttendance: { "Engineering Thermodynamics":92,"Solid Mechanics":88,"Metallurgy":91,"M3":90} },
+  { username: "Yash123", password: "pass@222", name: "Yash Patil", attendance: 87,
+    subjectAttendance: { "Engineering Thermodynamics":85,"Solid Mechanics":90,"Metallurgy":87,"M3":86} },
+  { username: "Achyut123", password: "pass@111", name: "Kadam Achyut", attendance: 92,
+    subjectAttendance: { "Engineering Thermodynamics":95,"Solid Mechanics":90,"Metallurgy":93,"M3":90} }
+];
+
+const loginForm = document.getElementById("loginForm");
+const loginMessage = document.getElementById("loginMessage");
+const loginPage = document.getElementById("loginPage");
+const dashboardPage = document.getElementById("dashboardPage");
+const welcomeName = document.getElementById("welcomeName");
+const infoName = document.getElementById("infoName");
+const attendanceText = document.getElementById("attendanceText");
+const subjectAttendanceBody = document.getElementById('subjectAttendanceBody');
+
+// Login
+loginForm.addEventListener("submit", function(e) {
+  e.preventDefault();
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value.trim();
+  const user = demoUsers.find(u => u.username===username && u.password===password);
+
+  if(user){
+    loginPage.classList.add("hidden");
+    dashboardPage.classList.remove("hidden");
+
+    welcomeName.textContent = `Welcome, ${user.name}!`;
+    infoName.textContent = user.name;
+    attendanceText.textContent = user.attendance + "%";
+
+    const circle = document.getElementById('progress-circle');
+    const radius = circle.r.baseVal.value;
+    const circumference = 2 * Math.PI * radius;
+    circle.style.strokeDasharray = `${circumference} ${circumference}`;
+    circle.style.strokeDashoffset = circumference;
+    setTimeout(() => { 
+      circle.style.strokeDashoffset = circumference - (user.attendance/100)*circumference; 
+    }, 100);
+
+    // Subject-wise attendance
+    subjectAttendanceBody.innerHTML = Object.entries(user.subjectAttendance).map(([sub, att])=>
+      `<tr><td class="p-3">${sub}</td><td class="p-3">${att}%</td></tr>`).join('');
+
+  } else {
+    loginMessage.textContent = "Invalid username or password!";
+  }
+});
+
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  dashboardPage.classList.add("hidden");
+  loginPage.classList.remove("hidden");
+  loginForm.reset();
+  loginMessage.textContent = "";
+});
+
+// Study Material
+const subjectSelect = document.getElementById('subject-select');
+const materialLinks = document.getElementById('material-links');
+const studyMaterials = {
+  thermodynamics:[{name:'Chapter 1: Laws of Thermodynamics',icon:'fa-file-pdf',link:'#'},{name:'Lecture Slides: Steam & Turbines',icon:'fa-file-powerpoint',link:'#'},{name:'Sample Paper - Mid Term',icon:'fa-file-alt',link:'#'}],
+  solid_mechanics:[{name:'Stress and Strain Basics (PDF)',icon:'fa-file-pdf',link:'#'},{name:'Beams & Bending Formulas',icon:'fa-file-image',link:'#'},{name:'Lab Manual: Tensile Test',icon:'fa-book',link:'#'}],
+  metallurgy:[{name:'Iron-Carbon Diagram Sheet',icon:'fa-file-pdf',link:'#'},{name:'Heat Treatment Processes',icon:'fa-file-alt',link:'#'},{name:'Video: Crystal Structures',icon:'fa-video',link:'#'}],
+  m3:[{name:'Laplace Transforms Summary',icon:'fa-file-pdf',link:'#'},{name:'Fourier Series Practice Problems',icon:'fa-file-alt',link:'#'}],
+  uhv:[{name:'Notes on Human Values (PDF)',icon:'fa-file-pdf',link:'#'},{name:'Presentation on Harmony',icon:'fa-file-powerpoint',link:'#'}],
+  entrepreneurship:[{name:'Business Model Canvas Template',icon:'fa-file-image',link:'#'},{name:'Case Study: Startup Success',icon:'fa-file-alt',link:'#'}],
+  digital_business:[{name:'e-Commerce Strategies (PDF)',icon:'fa-file-pdf',link:'#'},{name:'Guide to SEO & SEM',icon:'fa-book',link:'#'}]
+};
+
+subjectSelect.addEventListener('change', e => {
+  const val = e.target.value;
+  if(!val){ materialLinks.innerHTML='<p class="text-gray-500 text-center p-4">Please select a subject to see the material.</p>'; return; }
+  const materials = studyMaterials[val];
+  materialLinks.innerHTML = materials.map(m =>
+    `<a href="${m.link}" target="_blank" class="flex items-center p-2 bg-gray-50 hover:bg-blue-50 rounded transition">
+      <i class="fas ${m.icon} text-blue-500 mr-2"></i> ${m.name}</a>`).join('');
+});
+
+// Notice Board
+const noticeList = document.getElementById("notice-list");
+const noticeUpload = document.getElementById("noticeUpload");
+const addNoticeBtn = document.getElementById("addNoticeBtn");
+let notices = [];
+
+addNoticeBtn.addEventListener("click", () => {
+  const file = noticeUpload.files[0];
+  if(!file){ alert("Please select a file to upload!"); return; }
+  const fileURL = URL.createObjectURL(file);
+  const notice = {title:file.name,file:fileURL};
+  notices.push(notice);
+  renderNotices();
+  noticeUpload.value="";
+});
+
+function renderNotices(){
+  if(notices.length===0){ noticeList.innerHTML=`<p class="text-gray-500">No notices uploaded yet.</p>`; return; }
+  noticeList.innerHTML = notices.map(n =>
+    `<a href="${n.file}" target="_blank" class="flex items-center p-3 bg-blue-50 hover:bg-blue-100 rounded-lg transition">
+      <i class="fas fa-file-alt text-blue-600 mr-3"></i><span>${n.title}</span></a>`).join("");
+}
+</script>
+
+</body>
+</html>
